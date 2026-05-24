@@ -1,0 +1,13 @@
+.vscode/**
+.vscode-test/**
+src/**
+test-workspace/**
+test-server.js
+sample-mocks.json
+**/*.map
+**/tsconfig.json
+**/.eslintrc.json
+.gitignore
+node_modules/**
+.git/**
+**/.DS_Store

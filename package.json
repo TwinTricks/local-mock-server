@@ -1,0 +1,220 @@
+{
+  "name": "local-mock-server",
+  "displayName": "Local API Mock Server",
+  "description": "Spin up a local mock API server from a simple JSON file. Hot-reload, request log, route browser, JSON Schema autocomplete.",
+  "version": "0.1.1",
+  "publisher": "twinntechies",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other", "Testing", "Debuggers"],
+  "keywords": [
+    "mock",
+    "api",
+    "rest",
+    "server",
+    "http",
+    "json",
+    "testing",
+    "stub",
+    "fake",
+    "endpoint"
+  ],
+  "galleryBanner": {
+    "color": "#1f2937",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/twinntricks/local-mock-server"
+  },
+  "bugs": {
+    "url": "https://github.com/twinntricks/local-mock-server/issues"
+  },
+  "homepage": "https://github.com/twinntricks/local-mock-server#readme",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "mockServer",
+          "title": "Mock Server",
+          "icon": "$(broadcast)"
+        }
+      ]
+    },
+    "views": {
+      "mockServer": [
+        {
+          "id": "mockServer.routesView",
+          "name": "Routes",
+          "icon": "$(broadcast)",
+          "contextualTitle": "Mock Server"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "mockServer.routesView",
+        "contents": "No folder open. Mock Server needs a workspace to find its routes file.\n\n[$(folder-opened) Open Folder](command:vscode.openFolder)",
+        "when": "workbenchState == empty"
+      },
+      {
+        "view": "mockServer.routesView",
+        "contents": "Mock Server is not running.\n\nThe server reads routes from **mocks.json** in your workspace root. The path is configurable via the `mockServer.mocksFile` setting.\n\n[$(play) Start server](command:mockServer.start)\n\n[$(add) Add a route](command:mockServer.newRoute)\n\n[$(json) Open or create mocks.json](command:mockServer.openMocksFile)\n\n$(info) Once `mocks.json` is open, you get inline autocomplete, hover docs, and validation — just start typing."
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": ["mocks.json", "mocks.*.json"],
+        "url": "./schemas/mocks.schema.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "mockServer.start",
+        "title": "Mock Server: Start",
+        "icon": "$(play)"
+      },
+      {
+        "command": "mockServer.stop",
+        "title": "Mock Server: Stop",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "mockServer.toggle",
+        "title": "Mock Server: Toggle"
+      },
+      {
+        "command": "mockServer.openMocksFile",
+        "title": "Mock Server: Open mocks.json",
+        "icon": "$(json)"
+      },
+      {
+        "command": "mockServer.showLog",
+        "title": "Mock Server: Open Request Log",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "mockServer.refreshRoutes",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "mockServer.filterRoutes",
+        "title": "Filter by Method",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "mockServer.testRoute",
+        "title": "Test Route",
+        "icon": "$(play-circle)"
+      },
+      {
+        "command": "mockServer.sendCustomRequest",
+        "title": "Mock Server: Send Custom Request",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "mockServer.newRoute",
+        "title": "Mock Server: Add Route",
+        "icon": "$(add)"
+      },
+      {
+        "command": "mockServer.showSchemaHelp",
+        "title": "Mock Server: Show Schema Help"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "mockServer.start",
+          "when": "view == mockServer.routesView && !mockServer.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mockServer.stop",
+          "when": "view == mockServer.routesView && mockServer.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mockServer.newRoute",
+          "when": "view == mockServer.routesView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mockServer.sendCustomRequest",
+          "when": "view == mockServer.routesView && mockServer.running",
+          "group": "navigation@3"
+        },
+        {
+          "command": "mockServer.filterRoutes",
+          "when": "view == mockServer.routesView",
+          "group": "navigation@4"
+        },
+        {
+          "command": "mockServer.refreshRoutes",
+          "when": "view == mockServer.routesView",
+          "group": "navigation@5"
+        },
+        {
+          "command": "mockServer.openMocksFile",
+          "when": "view == mockServer.routesView",
+          "group": "navigation@6"
+        },
+        {
+          "command": "mockServer.showLog",
+          "when": "view == mockServer.routesView",
+          "group": "1_extras"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "mockServer.testRoute",
+          "when": "view == mockServer.routesView && viewItem == mockRoute",
+          "group": "inline"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Local API Mock Server",
+      "properties": {
+        "mockServer.port": {
+          "type": "number",
+          "default": 3001,
+          "description": "Port the mock server listens on."
+        },
+        "mockServer.mocksFile": {
+          "type": "string",
+          "default": "mocks.json",
+          "description": "Path (relative to workspace root) of the mocks definition file."
+        },
+        "mockServer.cors": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable permissive CORS headers on all responses."
+        },
+        "mockServer.defaultDelayMs": {
+          "type": "number",
+          "default": 0,
+          "description": "Default response delay (ms) applied when a route does not set its own."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "GET /api/health": {
+    "status": 200,
+    "body": { "ok": true, "uptime": 12345 }
+  },
+  "GET /api/users": {
+    "status": 200,
+    "body": [
+      { "id": 1, "name": "Ada Lovelace", "role": "admin" },
+      { "id": 2, "name": "Alan Turing", "role": "user" }
+    ]
+  },
+  "GET /api/users/:id": {
+    "status": 200,
+    "body": { "id": ":id", "name": "Dynamic User" }
+  },
+  "POST /api/users": {
+    "status": 201,
+    "delay": 300,
+    "body": { "id": 99, "created": true }
+  },
+  "DELETE /api/users/:id": {
+    "status": 204
+  },
+  "GET /api/error": {
+    "status": 500,
+    "body": { "error": "Simulated server error" }
+  }
+}

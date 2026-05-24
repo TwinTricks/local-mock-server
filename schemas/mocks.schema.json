@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mock Server Routes",
+  "description": "Mock HTTP route definitions. Keys are 'METHOD /path' strings; values describe the mocked response.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional schema pointer."
+    }
+  },
+  "patternProperties": {
+    "^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\\s+/.*$": {
+      "type": "object",
+      "description": "Response definition for this METHOD /path.",
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code returned by this route.\n\nDefault: 200.",
+          "minimum": 100,
+          "maximum": 599,
+          "default": 200,
+          "examples": [200, 201, 204, 400, 401, 403, 404, 422, 500, 503]
+        },
+        "body": {
+          "description": "Response body.\n\n• Objects and arrays are JSON-encoded\n• Strings are sent as-is\n• Numbers/booleans are JSON-encoded\n• `:param` tokens inside string values are replaced with the matched path param\n• Omit for an empty response body (e.g. for 204)",
+          "examples": [
+            { "id": 1, "name": "Ada" },
+            [{ "id": 1 }, { "id": 2 }],
+            { "id": ":id", "name": "Dynamic" },
+            "Hello, world",
+            { "error": "Not found" }
+          ]
+        },
+        "headers": {
+          "type": "object",
+          "description": "Response headers (merged onto the response).\n\nContent-Type defaults to application/json. CORS headers are added automatically when the `mockServer.cors` setting is true.",
+          "additionalProperties": { "type": "string" },
+          "examples": [
+            { "Content-Type": "text/plain" },
+            { "X-RateLimit-Remaining": "42" },
+            { "Cache-Control": "no-store" }
+          ]
+        },
+        "delay": {
+          "type": "integer",
+          "description": "Delay in milliseconds before responding. Useful for testing loading states and timeouts.\n\nOverrides `mockServer.defaultDelayMs`.",
+          "minimum": 0,
+          "examples": [0, 100, 500, 1000, 3000]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "GET /api/health": { "status": 200, "body": { "ok": true } },
+      "GET /api/users": {
+        "status": 200,
+        "body": [{ "id": 1, "name": "Ada" }]
+      },
+      "GET /api/users/:id": {
+        "status": 200,
+        "body": { "id": ":id", "name": "Dynamic" }
+      },
+      "POST /api/users": {
+        "status": 201,
+        "delay": 300,
+        "body": { "id": 99, "created": true }
+      },
+      "DELETE /api/users/:id": { "status": 204 }
+    }
+  ]
+}
